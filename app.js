@@ -18,6 +18,41 @@ function loadWishlist() {
 }
 function saveWishlist() { localStorage.setItem(STORAGE_KEY, JSON.stringify([...state.wishlist])); updateCounts(); }
 function saveFarmDays() { localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(state.farmDays)); }
+
+function exportPlannerBackup() {
+  const backup = { format: "genshin-artefacts-planner", version: 1, exportedAt: new Date().toISOString(), wishlist: [...state.wishlist], farmDays: state.farmDays };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "genshin-artefacts-planning-" + new Date().toISOString().slice(0, 10) + ".json";
+  document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+  el("backupStatus").textContent = "Sauvegarde téléchargée. Tu peux la transférer sur ton autre ordinateur."; 
+}
+
+function validatePlannerBackup(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("Le fichier ne contient pas une sauvegarde valide.");
+  if (data.format !== "genshin-artefacts-planner" || data.version !== 1) throw new Error("Format ou version de sauvegarde inconnus.");
+  if (!Array.isArray(data.wishlist) || !data.wishlist.every(key => typeof key === "string")) throw new Error("La liste des éléments est invalide.");
+  if (!data.farmDays || typeof data.farmDays !== "object" || Array.isArray(data.farmDays)) throw new Error("Les jours de farm sont invalides.");
+  for (const [key, days] of Object.entries(data.farmDays)) {
+    if (!key || !Array.isArray(days) || !days.every(day => typeof day === "string" && DAYS.includes(day))) throw new Error("La sauvegarde contient une sélection de jours invalide.");
+  }
+  return { wishlist: [...new Set(data.wishlist)], farmDays: data.farmDays };
+}
+
+async function importPlannerBackup(file) {
+  try {
+    const backup = validatePlannerBackup(JSON.parse(await file.text()));
+    if (!confirm("Importer cette sauvegarde remplacera ta liste et ton planning actuels sur cet ordinateur. Continuer ?")) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(backup.wishlist));
+    localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(backup.farmDays));
+    state.wishlist = new Set(backup.wishlist); state.farmDays = backup.farmDays;
+    updateCounts(); renderCatalog(); renderPlanner();
+    el("backupStatus").textContent = "Sauvegarde importée avec succès.";
+  } catch (error) { el("backupStatus").textContent = "Importation impossible : " + (error.message || "fichier illisible"); }
+  finally { el("importPlannerFile").value = ""; }
+}
 function updateCounts() {
   const count = state.wishlist.size;
   el("wishlistCount").textContent = count; el("wishlistCount2").textContent = count;
@@ -252,6 +287,9 @@ el("planner").addEventListener("click",e=>{
  const remove=e.target.closest("[data-remove]");
  if(remove){const key=remove.dataset.remove,drop=findDrop(key);state.wishlist.delete(key);delete state.farmDays[key];if(drop){const remaining=[...state.wishlist].map(k=>findDrop(k)).filter(x=>x&&x.boss.id===drop.boss.id);if(!remaining.length)delete state.farmDays[getBossDayKey(drop.boss)];}saveWishlist();saveFarmDays();renderCatalog();renderPlanner();}
 });
+el("exportPlanner").addEventListener("click", exportPlannerBackup);
+el("importPlanner").addEventListener("click", () => el("importPlannerFile").click());
+el("importPlannerFile").addEventListener("change", event => { const file = event.target.files?.[0]; if (file) importPlannerBackup(file); });
 el("clearWishlist").addEventListener("click",()=>{if(state.wishlist.size&&confirm("Supprimer tous les éléments de ta liste ?")){state.wishlist.clear();state.farmDays={};saveWishlist();saveFarmDays();renderCatalog();renderPlanner();}});
 el("closeDialog").addEventListener("click",()=>el("detailDialog").close());el("detailDialog").addEventListener("click",e=>{if(e.target===el("detailDialog"))el("detailDialog").close();});
 loadWishlist();updateCounts();loadArtifacts();loadMaterials();loadBosses();
