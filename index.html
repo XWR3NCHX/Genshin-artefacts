@@ -40,7 +40,7 @@
     <section id="planifView" class="view hidden">
       <p class="weekly-boss-notice">Chaque boss est faisable une seule fois par semaine.</p>
       <div class="intro"><div><p class="eyebrow">ORGANISATION HEBDOMADAIRE</p><h2>Ma planification</h2><p class="muted">Regroupe tes artéfacts, matériaux d'aptitude et récompenses de boss dans ta liste.</p></div></div>
-      <div class="planner-actions"><p id="plannerSummary" class="muted">Aucun élément dans ta liste.</p><button id="clearWishlist" class="button button-danger">Tout supprimer</button></div>
+      <div class="planner-actions planner-actions-wrap"><p id="plannerSummary" class="muted">Aucun élément dans ta liste.</p><div class="planner-tools"><button id="exportPlanner" class="button button-quiet" type="button">↓ Exporter ma sauvegarde</button><button id="importPlanner" class="button button-quiet" type="button">↑ Importer une sauvegarde</button><input id="importPlannerFile" class="hidden" type="file" accept=".json,application/json"><button id="clearWishlist" class="button button-danger" type="button">Tout supprimer</button></div></div><p id="backupStatus" class="backup-status" role="status" aria-live="polite"></p>
       <div id="planner" class="planner-grid"></div>
       <div id="plannerEmpty" class="empty-state"><span>♡</span><h3>Ta liste est vide</h3><p>Ajoute des artéfacts, des livres d'aptitude ou des récompenses de boss depuis le catalogue.</p><button id="backToCatalog" class="button">Ouvrir le catalogue</button></div>
     </section>
