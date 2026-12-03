@@ -116,3 +116,9 @@
 .planner-boss-reward img,.planner-boss-reward .fallback{width:34px;height:34px;flex:0 0 34px;object-fit:contain}
 .planner-boss-reward span{font-size:.68rem;line-height:1.2;overflow-wrap:anywhere}
 .planner-boss-reward .remove-item{top:3px;right:3px}
+
+/* Sauvegarde et transfert du planning */
+.planner-actions-wrap { align-items: flex-start; }
+.planner-tools { display: flex; flex-wrap: wrap; gap: 9px; justify-content: flex-end; }
+.backup-status { min-height: 1.4em; margin: -10px 0 16px; color: var(--gold); font-size: .88rem; }
+@media (max-width: 700px) { .planner-actions-wrap { flex-direction: column; } .planner-tools { width: 100%; justify-content: stretch; } .planner-tools .button { flex: 1 1 100%; } }
