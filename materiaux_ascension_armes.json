@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "id": "Rêve brisé de Décarabian",
+    "name": "Rêve brisé de Décarabian",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/RêvebrisédeDécarabian.png"
+  },
+   {
+    "id": "Nostalgie du Loup boréal",
+    "name": "Nostalgie du Loup boréal",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/NostalgieduLoupboréal.png"
+  },
+  {
+    "id": "Idéaux du Chevalier du Croc de Lion",
+    "name": "Idéaux du Chevalier du Croc de Lion",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/IdéauxduChevalierduCrocdeLion.png"
+  },
+]
