@@ -3,7 +3,7 @@ const STORAGE_KEY = "genshin-artefacts-wishlist-v1";
 const PLAN_STORAGE_KEY = "genshin-artefacts-days-v1";
 const DAYS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
 const EN_DAYS = { Monday:"Lundi", Tuesday:"Mardi", Wednesday:"Mercredi", Thursday:"Jeudi", Friday:"Vendredi", Saturday:"Samedi", Sunday:"Dimanche", monday:"Lundi", tuesday:"Mardi", wednesday:"Mercredi", thursday:"Jeudi", friday:"Vendredi", saturday:"Samedi", sunday:"Dimanche" };
-const state = { artifacts: [], materials: [], bosses: [], wishlist: new Set(), farmDays: {}, view: "catalogue", category: "artifacts", selected: null };
+const state = { artifacts: [], materials: [], weaponMaterials: [], bosses: [], wishlist: new Set(), farmDays: {}, view: "catalogue", category: "artifacts", selected: null };
 const el = id => document.getElementById(id);
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 const normalize = (value = "") => String(value).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -59,7 +59,7 @@ function updateCounts() {
   el("plannerSummary").textContent = count ? `${count} élément${count > 1 ? "s" : ""} dans ta liste.` : "Aucun élément dans ta liste.";
 }
 function getName(x) { return x.name || x.Name || x.title || x.key || "Élément"; }
-function getKey(x) { const raw=String(x.key || x.slug || x.id || getName(x)); return x.kind === "material" ? `material:${raw}` : raw; }
+function getKey(x) { const raw=String(x.key || x.slug || x.id || getName(x)); return x.kind === "material" ? `material:${raw}` : x.kind === "weaponMaterial" ? `weapon-material:${raw}` : raw; }
 function getRarity(x) {
   const v = x.rarity ?? x.Rarity ?? x.maxRarity ?? 5;
   if (Array.isArray(v)) return Math.max(...v.map(Number).filter(Number.isFinite), 1);
@@ -72,7 +72,7 @@ function normalizeDays(values) {
   if (!Array.isArray(values)) return [];
   return [...new Set(values.map(v => EN_DAYS[v] || EN_DAYS[String(v).toLowerCase()] || v).filter(v => DAYS.includes(v)))];
 }
-function getAvailability(x) { return x.kind === "material" ? (x.farmingDays || []) : normalizeDays(x.farmingDays || x.farming_days || x.days || x.availability || []); }
+function getAvailability(x) { return x.kind === "material" || x.kind === "weaponMaterial" ? (x.farmingDays || []) : normalizeDays(x.farmingDays || x.farming_days || x.days || x.availability || []); }
 function getPieces(item) {
   const p = item.pieces || item.Pieces || {};
   return [["flower","Fleur"],["plume","Plume"],["sands","Sablier"],["goblet","Coupe"],["circlet","Couronne"]].map(([k,label]) => {
@@ -160,7 +160,23 @@ async function loadMaterials() {
   if (state.category === "materials") renderCatalog();
   renderPlanner();
 }
-function currentItems() { return state.category==="artifacts"?state.artifacts:state.category==="materials"?state.materials:state.bosses; }
+async function loadWeaponMaterials() {
+  try {
+    const response = await fetch("./materiaux_ascension_armes.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error("JSON introuvable");
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("Format JSON invalide");
+    state.weaponMaterials = data.map(item => ({ ...item, kind: "weaponMaterial", key: item.id, img: item.image ? "./" + item.image : "", farmingDays: normalizeDays(item.days || []) }));
+    el("weaponMaterialStatus").textContent = state.weaponMaterials.length + " matériaux d’élévation chargés.";
+  } catch (error) {
+    state.weaponMaterials = [];
+    el("weaponMaterialStatus").textContent = "Impossible de charger materiaux_ascension_armes.json.";
+    console.error(error);
+  }
+  if (state.category === "weaponMaterials") renderCatalog();
+  renderPlanner();
+}
+function currentItems() { return state.category==="artifacts"?state.artifacts:state.category==="materials"?state.materials:state.category==="weaponMaterials"?state.weaponMaterials:state.bosses; }
 async function loadBosses() {
   try {
     const data = await fetchJson("./boss_hebdomadaires.json");
@@ -194,7 +210,7 @@ function renderCatalog() {
  const items=filteredItems();
  el("setCount").textContent = currentItems().length || "—";
  const statLabel = document.querySelector(".stat-card small");
- if (statLabel) statLabel.textContent = state.category === "artifacts" ? "artéfacts chargés" : state.category === "materials" ? "livres chargés" : "boss chargés";
+ if (statLabel) statLabel.textContent = state.category === "artifacts" ? "artéfacts chargés" : state.category === "materials" ? "livres chargés" : state.category === "weaponMaterials" ? "matériaux chargés" : "boss chargés";
  if (state.category === "bosses") {
    el("artifactGrid").innerHTML = items.map(boss => `<button class="artifact-card boss-card" data-open-boss="${escapeHtml(boss.id)}" aria-label="Afficher ${escapeHtml(boss.name)}"><div class="artifact-art">${imageMarkup(boss.image,boss.name)}</div><div class="card-copy"><h3>${escapeHtml(boss.name)}</h3><p class="card-domain">${escapeHtml(boss.location)}</p><p class="boss-reward-count">${(boss.drops||[]).length} récompenses possibles</p></div></button>`).join("");
    el("emptyState").classList.toggle("hidden",items.length>0);
@@ -215,14 +231,14 @@ function getWishedBossGroups(wishedDrops) {
  return [...groups.values()];
 }
 function renderPlanner() {
- const wished = [...state.wishlist].map(key => [...state.artifacts,...state.materials].find(x=>getKey(x)===key)).filter(Boolean);
+ const wished = [...state.wishlist].map(key => [...state.artifacts,...state.materials,...state.weaponMaterials].find(x=>getKey(x)===key)).filter(Boolean);
  const wishedDrops = [...state.wishlist].map(key => findDrop(key)).filter(Boolean);
  const bossGroups = getWishedBossGroups(wishedDrops);
  const total = wished.length + wishedDrops.length;
  el("plannerEmpty").classList.toggle("hidden", total>0);
  el("planner").classList.toggle("hidden", !total);
  if (!total) { el("planner").innerHTML=""; updateCounts(); return; }
- const choices = wished.length ? `<section class="planner-choices"><h2>Choisis tes jours de farm</h2><p>Tu peux sélectionner plusieurs jours pour chaque artéfact ou matériau. Les jours disponibles pour les livres d'aptitude sont rappelés sous leur nom.</p><div class="planner-choice-list">${wished.map(item=>{const key=getKey(item),selected=state.farmDays[key]||[],avail=getAvailability(item);return `<article class="planner-choice"><div class="planner-choice-info">${imageMarkup(getImage(item),item.name)}<div><strong>${escapeHtml(item.name)}</strong><p class="card-domain">${item.kind==="material"?(avail.length?`Disponible : ${avail.join(", ")}`:"Disponibilité non fournie par la source") : "Artéfact · domaine accessible tous les jours"}</p></div></div><div class="day-selector">${DAYS.map(day=>{const on=selected.includes(day);const allowed=item.kind!=="material" || avail.includes(day);return `<button type="button" class="day-toggle ${on?"selected":""}" data-day-toggle="${escapeHtml(key)}" data-day="${day}" aria-pressed="${on}" ${allowed?"":"disabled"} title="${allowed?`Disponible le ${day}`:`Indisponible le ${day} pour ce livre`}">${day}</button>`;}).join("")}</div></article>`;}).join("")}</div></section>` : "";
+ const choices = wished.length ? `<section class="planner-choices"><h2>Choisis tes jours de farm</h2><p>Tu peux sélectionner plusieurs jours pour chaque artéfact ou matériau. Les jours disponibles pour les livres d'aptitude sont rappelés sous leur nom.</p><div class="planner-choice-list">${wished.map(item=>{const key=getKey(item),selected=state.farmDays[key]||[],avail=getAvailability(item);return `<article class="planner-choice"><div class="planner-choice-info">${imageMarkup(getImage(item),item.name)}<div><strong>${escapeHtml(item.name)}</strong><p class="card-domain">${item.kind==="material"?(avail.length?`Disponible : ${avail.join(", ")}`:"Disponibilité non fournie par la source") : "Artéfact · domaine accessible tous les jours"}</p></div></div><div class="day-selector">${DAYS.map(day=>{const on=selected.includes(day);const allowed=(item.kind!=="material" && item.kind!=="weaponMaterial") || avail.includes(day);return `<button type="button" class="day-toggle ${on?"selected":""}" data-day-toggle="${escapeHtml(key)}" data-day="${day}" aria-pressed="${on}" ${allowed?"":"disabled"} title="${allowed?`Disponible le ${day}`:`Indisponible le ${day} pour ce livre`}">${day}</button>`;}).join("")}</div></article>`;}).join("")}</div></section>` : "";
  const bossChoices = bossGroups.length ? `<section class="planner-choices boss-planner-choices"><h2>Planifier mes boss hebdomadaires</h2><p>Choisis un seul jour par boss. Toutes les récompenses de ce boss seront regroupées ce jour-là.</p><div class="planner-choice-list">${bossGroups.map(({boss,drops})=>{const key=getBossDayKey(boss),selected=(state.farmDays[key]||[])[0]||"";return `<article class="planner-choice"><div class="planner-choice-info">${imageMarkup(boss.image,boss.name)}<div><strong>${escapeHtml(boss.name)}</strong><p class="card-domain">${drops.length} récompense${drops.length>1?"s":""} dans ta liste · ${escapeHtml(boss.location)}</p></div></div><div class="boss-day-selector">${DAYS.map(day=>`<button type="button" class="day-toggle ${selected===day?"selected":""}" data-boss-day="${escapeHtml(key)}" data-day="${day}" aria-pressed="${selected===day}">${day}</button>`).join("")}</div></article>`;}).join("")}</div></section>` : "";
  const week = (wished.length || bossGroups.length) ? `<section class="planner-week"><h2>Mon planning de farm</h2><div class="planner-week-grid">${DAYS.map(day=>{const dayItems=wished.filter(x=>(state.farmDays[getKey(x)]||[]).includes(day));const dayBosses=bossGroups.filter(({boss})=>(state.farmDays[getBossDayKey(boss)]||[]).includes(day));return `<section class="day-column"><h3>${day}</h3><div class="day-items">${dayItems.map(item=>`<article class="planner-item"><button class="remove-item" data-remove="${escapeHtml(getKey(item))}" aria-label="Retirer ${escapeHtml(item.name)}">×</button>${imageMarkup(getImage(item),item.name)}<strong>${escapeHtml(item.name)}</strong></article>`).join("")}${dayBosses.map(({boss,drops})=>`<article class="planner-item planner-boss-item"><strong class="planner-boss-name">${escapeHtml(boss.name)}</strong><div class="planner-boss-rewards">${drops.map(drop=>`<div class="planner-boss-reward">${imageMarkup(drop.image,drop.name)}<span>${escapeHtml(drop.name)}</span><button class="remove-item" data-remove="${escapeHtml(getDropKey(drop))}" aria-label="Retirer ${escapeHtml(drop.name)}">×</button></div>`).join("")}</div></article>`).join("")}${!dayItems.length&&!dayBosses.length?`<p class="no-farm">Rien de prévu</p>`:""}</div></section>`;}).join("")}</div></section>` : "";
  el("planner").innerHTML=choices+bossChoices+week; updateCounts();
@@ -235,14 +251,14 @@ function openBossDetails(id) {
 }
 function openDetails(key) {
  if (key.startsWith("boss:")) { openBossDetails(key.slice(5)); return; }
- const item=[...state.artifacts,...state.materials].find(x=>getKey(x)===key);if(!item)return;
- const wished=state.wishlist.has(key), rarity=getRarity(item), material=item.kind==="material", avail=getAvailability(item);
+ const item=[...state.artifacts,...state.materials,...state.weaponMaterials].find(x=>getKey(x)===key);if(!item)return;
+ const wished=state.wishlist.has(key), rarity=getRarity(item), material=item.kind==="material", weaponMaterial=item.kind==="weaponMaterial", avail=getAvailability(item);
  const bonus2=item.bonus?.["2pc"]||item["2pc"]||"",bonus4=item.bonus?.["4pc"]||item["4pc"]||"";
  let extra="";
- if(material) extra=`<div class="bonus-block"><h3>Disponibilité</h3><p>${avail.length?`Ce livre se récupère le : <strong>${avail.join(", ")}</strong>.`:"Les jours de disponibilité ne sont pas indiqués par la source de données."}</p></div><div class="bonus-block"><h3>Rareté</h3><p>${"★".repeat(Math.min(5,rarity))} · ${rarity}★ (rareté maximale des livres d’aptitude)</p></div>`;
+ if(material || weaponMaterial) extra=`<div class="bonus-block"><h3>Disponibilité</h3><p>${avail.length?`Ce livre se récupère le : <strong>${avail.join(", ")}</strong>.`:"Les jours de disponibilité ne sont pas indiqués par la source de données."}</p></div><div class="bonus-block"><h3>Rareté</h3><p>${"★".repeat(Math.min(5,rarity))} · ${rarity}★ (rareté maximale des livres d’aptitude)</p></div>`;
  else extra=`<div class="bonus-block"><h3>Bonus 2 pièces</h3><p>${escapeHtml(bonus2||"Bonus non disponible dans la source de données.")}</p></div><div class="bonus-block"><h3>Bonus 4 pièces</h3><p>${escapeHtml(bonus4||"Bonus non disponible dans la source de données.")}</p></div>${renderDomainLocation(item)}${getPieces(item).length?`<div class="bonus-block"><h3>Pièces du set</h3><div class="piece-grid">${getPieces(item).map(p=>`<div class="piece">${p.img?`<img src="${escapeHtml(p.img)}" alt="" loading="lazy">`:""}<strong>${escapeHtml(p.name||p.label)}</strong><p>${escapeHtml(p.description)}</p></div>`).join("")}</div></div>`:""}`;
  el("detailContent").innerHTML=`<div class="detail-head">${imageMarkup(getImage(item),item.name,"detail-image")}<div><p class="eyebrow">${material?"MATÉRIAU D'APTITUDE":"SET D’ARTÉFACTS"} · ${rarity}★</p><h2 id="detailTitle">${escapeHtml(item.name)}</h2><p class="detail-domain">${material?"Philosophie d'aptitude · palier maximal":escapeHtml(getDomain(item))}</p></div></div>${extra}<button class="button detail-action" id="toggleWishlist">${wished?"♥ Retirer de ma liste":"♡ Ajouter à ma liste de farm"}</button>`;
- el("detailDialog").showModal();el("toggleWishlist").addEventListener("click",()=>{if(state.wishlist.has(key)){state.wishlist.delete(key);delete state.farmDays[key];}else{state.wishlist.add(key);if(material&&avail.length)state.farmDays[key]=[...avail];}saveWishlist();saveFarmDays();renderCatalog();renderPlanner();el("detailDialog").close();});
+ el("detailDialog").showModal();el("toggleWishlist").addEventListener("click",()=>{if(state.wishlist.has(key)){state.wishlist.delete(key);delete state.farmDays[key];}else{state.wishlist.add(key);if((material||weaponMaterial)&&avail.length)state.farmDays[key]=[...avail];}saveWishlist();saveFarmDays();renderCatalog();renderPlanner();el("detailDialog").close();});
 }
 function setView(view){state.view=view;el("catalogueView").classList.toggle("hidden",view!=="catalogue");el("planifView").classList.toggle("hidden",view!=="planif");document.querySelectorAll(".tab").forEach(t=>{const active=t.dataset.view===view;t.classList.toggle("active",active);if(active)t.setAttribute("aria-current","page");else t.removeAttribute("aria-current");});if(view==="planif")renderPlanner();}
 function setCategory(category){
@@ -292,4 +308,4 @@ el("importPlanner").addEventListener("click", () => el("importPlannerFile").clic
 el("importPlannerFile").addEventListener("change", event => { const file = event.target.files?.[0]; if (file) importPlannerBackup(file); });
 el("clearWishlist").addEventListener("click",()=>{if(state.wishlist.size&&confirm("Supprimer tous les éléments de ta liste ?")){state.wishlist.clear();state.farmDays={};saveWishlist();saveFarmDays();renderCatalog();renderPlanner();}});
 el("closeDialog").addEventListener("click",()=>el("detailDialog").close());el("detailDialog").addEventListener("click",e=>{if(e.target===el("detailDialog"))el("detailDialog").close();});
-loadWishlist();updateCounts();loadArtifacts();loadMaterials();loadBosses();
+loadWishlist();updateCounts();loadArtifacts();loadMaterials();loadWeaponMaterials();loadBosses();
