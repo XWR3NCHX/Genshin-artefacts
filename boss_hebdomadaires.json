@@ -362,5 +362,31 @@
         "probability": "Récompense possible (probabilité non officiellement publiée)"
       }
     ]
+  },
+  {
+    "id": "META",
+    "name": "Matrice Éternelle Transcendante Algorithmique",
+    "location": "Antre de Stormterror — Mondstadt",
+    "image": "images/bosses/META.png",
+    "drops": [
+      {
+        "id": "Armure de l'illusion éclatante",
+        "name": "Armure de l'illusion éclatante",
+        "image": "images/boss-drops/Armure-de-l'illusion-éclatante.png",
+        "probability": "Récompense possible (probabilité non officiellement publiée)"
+      },
+      {
+        "id": "Couronne de l'illusion éclatante",
+        "name": "Couronne de l'illusion éclatante",
+        "image": "images/boss-drops/Couronne-de-l'illusion-éclatante.png",
+        "probability": "Récompense possible (probabilité non officiellement publiée)"
+      },
+      {
+        "id": "Essence de l'illusion éclatante",
+        "name": "Essence de l'illusion éclatante",
+        "image": "images/boss-drops/Essence-de-l'illusion-éclatante.png",
+        "probability": "Récompense possible (probabilité non officiellement publiée)"
+      }
+    ]
   }
 ]
