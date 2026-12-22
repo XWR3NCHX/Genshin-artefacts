@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17202b">
+<title>Genshin Impact — Élévation d'armes</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="brand"><span class="brand-mark">✦</span><div><p class="eyebrow">GENSHIN IMPACT</p><h1>Bibliothèque de farm</h1></div></div>
+  <nav class="tabs"><a class="tab" href="index.html">Catalogue</a><a class="tab active" href="materiaux-armes.html">Élévation d'armes</a></nav>
+</header>
+<main>
+<section class="view">
+  <div class="intro"><div><p class="eyebrow">TON GUIDE DE FARM</p><h2>Matériaux d'élévation d'armes</h2><p class="muted">Ajoute tes matériaux dans le fichier JSON pour remplir cette page.</p></div><div class="stat-card"><span id="count">0</span><small>matériaux chargés</small></div></div>
+  <div class="toolbar">
+    <label class="search-box"><span>⌕</span><input id="search" type="search" placeholder="Rechercher…" autocomplete="off"></label>
+    <label class="filter-label">Rareté<select id="rarity"><option value="5">5★ uniquement</option></select></label>
+    <button id="showWishlist" class="button button-quiet">Voir ma liste <span id="wishCount">0</span></button>
+  </div>
+  <p id="status" class="status" role="status">Chargement…</p>
+  <div id="grid" class="artifact-grid"></div>
+  <div id="empty" class="empty-state"><span>✧</span><h3>Aucun matériau renseigné</h3><p>Ajoute tes entrées dans <strong>materiaux_ascension_armes.json</strong>.</p></div>
+</section>
+<section class="view">
+  <div class="intro"><div><p class="eyebrow">ORGANISATION HEBDOMADAIRE</p><h2>Ma planification</h2><p class="muted">Choisis les jours où tu souhaites farmer chaque matériau.</p></div></div>
+  <div id="planner" class="planner-choices"></div>
+</section>
+</main>
+<dialog id="details" class="detail-dialog"><button id="close" class="dialog-close">×</button><div id="detailContent"></div></dialog>
+<footer><p>Projet fan-made non officiel. Genshin Impact appartient à HoYoverse.</p></footer>
+<script>
+const DAYS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const KEY = "genshin-weapon-materials-wishlist-v1";
+const DAY_KEY = "genshin-weapon-materials-days-v1";
+let items = [];
+let wishlist = new Set(JSON.parse(localStorage.getItem(KEY) || "[]"));
+let selectedDays = JSON.parse(localStorage.getItem(DAY_KEY) || "{}");
+const el = id => document.getElementById(id);
+const esc = value => String(value || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function save(){ localStorage.setItem(KEY,JSON.stringify([...wishlist])); localStorage.setItem(DAY_KEY,JSON.stringify(selectedDays)); }
+function draw(){
+ const q=el("search").value.trim().toLowerCase();
+ const filtered=items.filter(x=>Number(x.rarity)===5 && (!q || (x.name+" "+(x.region||"")).toLowerCase().includes(q)));
+ el("count").textContent=items.length; el("wishCount").textContent=wishlist.size;
+ el("grid").innerHTML=filtered.map(x=>'<button class="artifact-card" data-id="'+esc(x.id)+'"><span class="wish-mark">'+(wishlist.has(x.id)?"♥":"♡")+'</span><div class="artifact-art">'+(x.image?'<img src="'+esc(x.image)+'" alt="">':'<span class="fallback">✦</span>')+'</div><div class="card-copy"><h3>'+esc(x.name)+'</h3><div class="rarity">★★★★★</div><p class="card-domain">'+esc(x.days && x.days.length ? x.days.join(" · ") : "Jours à compléter")+'</p></div></button>').join("");
+ el("empty").classList.toggle("hidden",filtered.length>0);
+ el("planner").innerHTML=[...wishlist].map(id=>items.find(x=>x.id===id)).filter(Boolean).map(x=>'<article class="planner-choice"><div class="planner-choice-info"><div class="fallback">✦</div><div><strong>'+esc(x.name)+'</strong><p class="card-domain">'+esc((x.days||[]).join(" · ") || "Disponibilité à compléter")+'</p></div></div><div class="day-selector">'+DAYS.map(d=>'<button class="day-toggle '+((selectedDays[x.id]||[]).includes(d)?"selected":"")+'" data-day="'+d+'" data-item="'+esc(x.id)+'">'+d+'</button>').join("")+'</div></article>').join("");
+}
+function openItem(id){
+ const x=items.find(v=>v.id===id); if(!x)return;
+ const on=wishlist.has(id);
+ el("detailContent").innerHTML='<div class="detail-head"><div class="detail-image fallback">✦</div><div><p class="eyebrow">MATÉRIAU D’ÉLÉVATION · 5★</p><h2 id="detailTitle">'+esc(x.name)+'</h2><p class="detail-domain">'+esc(x.region||"Région à compléter")+'</p></div></div><div class="bonus-block"><h3>Disponibilité</h3><p>'+esc((x.days||[]).join(", ")||"À compléter")+'</p></div><button class="button detail-action" id="toggle">'+(on?"♥ Retirer de ma liste":"♡ Ajouter à ma liste de farm")+'</button>';
+ el("details").showModal();
+ el("toggle").onclick=()=>{ if(wishlist.has(id)) {wishlist.delete(id);delete selectedDays[id];} else {wishlist.add(id);selectedDays[id]=[...(x.days||[])];} save();el("details").close();draw(); };
+}
+el("grid").addEventListener("click",e=>{const card=e.target.closest("[data-id]");if(card)openItem(card.dataset.id);});
+el("planner").addEventListener("click",e=>{const b=e.target.closest("[data-day]");if(!b)return;const id=b.dataset.item;const days=selectedDays[id]||[];selectedDays[id]=days.includes(b.dataset.day)?days.filter(d=>d!==b.dataset.day):[...days,b.dataset.day];save();draw();});
+el("search").addEventListener("input",draw);el("close").onclick=()=>el("details").close();el("showWishlist").onclick=()=>el("planner").scrollIntoView({behavior:"smooth"});
+fetch("./materiaux_ascension_armes.json").then(r=>{if(!r.ok)throw Error("Fichier JSON introuvable");return r.json();}).then(data=>{items=Array.isArray(data)?data:[];el("status").textContent=items.length+" entrée(s) chargée(s).";draw();}).catch(()=>{el("status").textContent="Impossible de charger materiaux_ascension_armes.json.";draw();});
+</script>
+</body>
+</html>
