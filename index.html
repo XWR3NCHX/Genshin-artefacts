@@ -15,7 +15,6 @@
     <nav class="tabs" aria-label="Navigation principale">
       <button class="tab active" data-view="catalogue" aria-current="page">Catalogue</button>
       <button class="tab" data-view="planif">Planif <span id="wishlistCount" class="count">0</span></button>
-      <a class="tab" href="materiaux-armes.html">Élévation d’armes</a>
     </nav>
   </header>
   <main>
@@ -24,6 +23,7 @@
       <div class="category-switch" role="group" aria-label="Type de catalogue">
         <button class="category-tab active" data-category="artifacts" type="button">Artéfacts</button>
         <button class="category-tab" data-category="materials" type="button">Matériaux d'aptitude</button>
+        <button class="category-tab" data-category="weaponMaterials" type="button">Matériaux d’élévation d’armes</button>
         <button class="category-tab" data-category="bosses" type="button">Boss hebdomadaires</button>
       </div>
       <div class="toolbar">
@@ -34,6 +34,7 @@
       <p id="artifactStatus" class="status" role="status">Chargement des artéfacts…</p>
       <p id="materialStatus" class="status" role="status">Chargement des livres d'aptitude…</p>
       <p id="bossStatus" class="status" role="status">Chargement des boss hebdomadaires…</p>
+      <p id="weaponMaterialStatus" class="status" role="status">Chargement des matériaux d’élévation d’armes…</p>
       <div id="artifactGrid" class="artifact-grid" aria-live="polite"></div>
       <div id="emptyState" class="empty-state hidden"><span>✧</span><h3>Aucun résultat</h3><p>Essaie un autre nom ou change le filtre.</p></div>
       <p class="source-note">Les données et images sont chargées depuis des sources communautaires. Une connexion Internet est nécessaire pour afficher les images.</p>
