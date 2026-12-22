@@ -265,8 +265,8 @@ function setCategory(category){
  state.category=category;
  document.querySelectorAll(".category-tab").forEach(t=>t.classList.toggle("active",t.dataset.category===category));
  el("rarityFilter").value="all";el("searchInput").value="";
- el("catalogueHeading").textContent=category==="artifacts"?"Trouve ton prochain set":category==="materials"?"Trouve tes livres d'aptitude":"Boss hebdomadaires";
- el("catalogueDescription").textContent=category==="artifacts"?"Recherche un artéfact, consulte ses bonus et ajoute-le à ta liste de farm.":category==="materials"?"Retrouve uniquement les Philosophies, le palier maximal des livres d'aptitude.":"Consulte les boss, leurs lieux et ajoute chaque récompense séparément à ta liste.";
+ el("catalogueHeading").textContent=category==="artifacts"?"Trouve ton prochain set":category==="materials"?"Trouve tes livres d’aptitude":category==="weaponMaterials"?"Trouve tes matériaux d’élévation d’armes":"Boss hebdomadaires";
+ el("catalogueDescription").textContent=category==="artifacts"?"Recherche un artéfact, consulte ses bonus et ajoute-le à ta liste de farm.":category==="materials"?"Retrouve uniquement les Philosophies, le palier maximal des livres d’aptitude.":category==="weaponMaterials"?"Ajoute les matériaux d’élévation d’armes à ta liste et organise leurs jours de farm.":"Consulte les boss, leurs lieux et ajoute chaque récompense séparément à ta liste.";
  el("rarityFilter").classList.toggle("hidden",category==="bosses");
  el("rarityFilter").innerHTML=category==="artifacts"?'<option value="all">Toutes</option><option value="2">2★</option><option value="3">3★</option><option value="4">4★</option><option value="5">5★</option>':category==="weaponMaterials"?'<option value="5">5★ uniquement</option>':'<option value="all">Toutes</option><option value="4">4★ · palier maximal</option>';
   if(category==="weaponMaterials") el("rarityFilter").value="5";
