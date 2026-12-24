@@ -1,23 +1,170 @@
 [
   {
-    "id": "Rêve brisé de Décarabian",
+    "id": "materiau-1",
     "name": "Rêve brisé de Décarabian",
     "rarity": 5,
     "days": ["Lundi", "Jeudi", "Dimanche"],
-    "image": "images/élévation arme/RêvebrisédeDécarabian.png"
+    "image": "images/élévation arme/reve-brise-de-decarabian.png"
   },
-   {
-    "id": "Nostalgie du Loup boréal",
+  {
+    "id": "materiau-2",
     "name": "Nostalgie du Loup boréal",
     "rarity": 5,
     "days": ["Mardi", "Vendredi", "Dimanche"],
-    "image": "images/élévation arme/NostalgieduLoupboréal.png"
+    "image": "images/élévation arme/nostalgie-du-loup-boreal.png"
   },
   {
-    "id": "Idéaux du Chevalier du Croc de Lion",
+    "id": "materiau-3",
     "name": "Idéaux du Chevalier du Croc de Lion",
     "rarity": 5,
     "days": ["Mercredi", "Samedi", "Dimanche"],
-    "image": "images/élévation arme/IdéauxduChevalierduCrocdeLion.png"
+    "image": "images/élévation arme/ideaux-du-chevalier-du-croc-de-lion.png"
+  },
+  {
+    "id": "materiau-4",
+    "name": "Corps divin de Guyun",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/corps-divin-de-guyun.png"
+  },
+  {
+    "id": "materiau-5",
+    "name": "Or karstique",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/or-karstique.png"
+  },
+  {
+    "id": "materiau-6",
+    "name": "Morceau d'aérosidérite noire",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/morceau-d-aerosiderite-noire.png"
+  },
+  {
+    "id": "materiau-7",
+    "name": "Branche marine d'or",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/branche-marine-d-or.png"
+  },
+  {
+    "id": "materiau-8",
+    "name": "Vaillance de Narukami",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/vaillance-de-narukami.png"
+  },
+  {
+    "id": "materiau-9",
+    "name": "Masque du kijin",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/masque-du-kijin.png"
+  },
+  {
+    "id": "materiau-10",
+    "name": "Talisman en or de la rosée",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/talisman-en-or-de-la-rosee.png"
+  },
+  {
+    "id": "materiau-11",
+    "name": "Vérité du jardin d'oasis",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/verite-du-jardin-d-oasis.png"
+  },
+  {
+    "id": "materiau-12",
+    "name": "Passé glorieux du pouvoir brûlant",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/passe-glorieux-du-pouvoir-brulant.png"
+  },
+  {
+    "id": "materiau-13",
+    "name": "Écho d'un accord ancien",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/echo-d-un-accord-ancien.png"
+  },
+  {
+    "id": "materiau-14",
+    "name": "Essence de rosée sacrée pure",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/essence-de-rosee-sacree-pure.png"
+  },
+  {
+    "id": "materiau-15",
+    "name": "Gobelet d'or de la mer immaculée",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/gobelet-d-or-de-la-mer-immaculee.png"
+  },
+  {
+    "id": "materiau-16",
+    "name": "Splendeur du cœur sacrificiel flamboyant",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/splendeur-du-coeur-sacrificiel-flamboyant.png"
+  },
+  {
+    "id": "materiau-17",
+    "name": "Divinité délirante du seigneur sacré",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/divinite-delirante-du-seigneur-sacre.png"
+  },
+  {
+    "id": "materiau-18",
+    "name": "Révélation mystique du vent nocturne",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/revelation-mystique-du-vent-nocturne.png"
+  },
+  {
+    "id": "materiau-19",
+    "name": "Souhait d'appareil artistique",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/souhait-d-appareil-artistique.png"
+  },
+  {
+    "id": "materiau-20",
+    "name": "Embrasement de silex de longue nuit",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/embrasement-de-silex-de-longue-nuit.png"
+  },
+  {
+    "id": "materiau-21",
+    "name": "Rayonnement doré des héritiers du grand nord",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/rayonnement-dore-des-heritiers-du-grand-nord.png"
+  },
+  {
+    "id": "materiau-22",
+    "name": "Triomphe de l'armée pâle",
+    "rarity": 5,
+    "days": ["Lundi", "Jeudi", "Dimanche"],
+    "image": "images/élévation arme/triomphe-de-l-armee-pale.png"
+  },
+  {
+    "id": "materiau-23",
+    "name": "Rêverie de nectar spirituel en cave",
+    "rarity": 5,
+    "days": ["Mardi", "Vendredi", "Dimanche"],
+    "image": "images/élévation arme/reverie-de-nectar-spirituel-en-cave.png"
+  },
+  {
+    "id": "materiau-24",
+    "name": "Adieu de l'empereur glacial",
+    "rarity": 5,
+    "days": ["Mercredi", "Samedi", "Dimanche"],
+    "image": "images/élévation arme/adieu-de-l-empereur-glacial.png"
   }
 ]
